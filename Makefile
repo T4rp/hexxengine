@@ -25,17 +25,17 @@ OUTPUTS := \
 
 all: $(OUTPUTS)
 
-$(BUILD_DIR)/main.vert.spv: $(SRC_DIR)/main.vert
-	$(GLSLC) $< -o $@
+$(BUILD_DIR)/main.vert.spv: $(SRC_DIR)/main.slang
+	$(SLANGC) $(VS_FLAGS) $< -o $@
 
-$(BUILD_DIR)/main.frag.spv: $(SRC_DIR)/main.frag
-	$(GLSLC) $< -o $@
+$(BUILD_DIR)/main.frag.spv: $(SRC_DIR)/main.slang
+	$(SLANGC) $(FS_FLAGS) $< -o $@
 
-$(BUILD_DIR)/gizmo.vert.spv: $(SRC_DIR)/main.vert
-	$(GLSLC) $< -DSOLID -o $@
+$(BUILD_DIR)/gizmo.vert.spv: $(SRC_DIR)/main.slang
+	$(SLANGC) $(VS_FLAGS) -DSOLID $< -o $@
 
-$(BUILD_DIR)/gizmo.frag.spv: $(SRC_DIR)/main.frag
-	$(GLSLC) $< -DSOLID -o $@
+$(BUILD_DIR)/gizmo.frag.spv: $(SRC_DIR)/main.slang
+	$(SLANGC) $(FS_FLAGS) $< -DSOLID -o $@
 
 $(BUILD_DIR)/%.vert.spv: $(SRC_DIR)/%.slang
 	$(SLANGC) $< $(VS_FLAGS) -o $@

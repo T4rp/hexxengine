@@ -1,6 +1,5 @@
 import common;
 
-#define SHINE 32
 #define MATERIAL_FLAG_UV 1
 #define MATERIAL_FLAG_MODEL_SPACE 2
 
@@ -34,14 +33,14 @@ struct VSOutput {
 };
 
 static float4x4 bias = float4x4(
-	0.5, 0.0, 0.0, 0.0,
-	0.0, 0.5, 0.0, 0.0,
-	0.0, 0.0, 1.0, 0.0,
-	0.5, 0.5, 0.0, 1.0
+	float4(0.5, 0.0, 0.0, 0.5),
+	float4(0.0, 0.5, 0.0, 0.5),
+	float4(0.0, 0.0, 1.0, 0.0),
+	float4(0.0, 0.0, 0.0, 1.0)
 );
 
 [shader("vertex")]
-VSOutput main(VSInput input) {
+VSOutput vsMain(VSInput input) {
 	VSOutput output;
 
 	float3 scale;
@@ -107,8 +106,8 @@ float shadowFilterPcf(float4 shadowCoord) {
 }
 
 #ifndef SOLID
-[shader("pixel")]
-float4 main(VSOutput input) {
+[shader("fragment")]
+float4 fsMain(VSOutput input) {
 	float2 uv = input.Uv;
 	int materialFlags = materialUbo.Flags;
 
@@ -141,7 +140,7 @@ float4 main(VSOutput input) {
 }
 #else
 [shader("pixel")]
-float4 main(VSOutput input) {
+float4 fsMain(VSOutput input) {
 	return float4(input.Color, input.Opacity);
 }
 #endif
