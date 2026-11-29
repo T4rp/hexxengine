@@ -286,7 +286,7 @@ impl UiTree {
 
                     ui_draws.push(UiDraw::Text(UiText {
                         // TODO: have some way to do default font
-                        font: text_label.font.unwrap(),
+                        font: text_label.font,
                         position: world_position,
                         font_height: text_label.font_height,
                         glyph_positions: text_label.text_box.glyph_positions.clone(),

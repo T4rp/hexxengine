@@ -1,25 +1,17 @@
-use std::{
-    fs,
-    sync::{Arc, Mutex},
-    time::Instant,
-};
-
 use hexxengine::{
-    assets::{self, get_first_gltf_mesh, load_skybox},
+    assets::{self, load_skybox},
     color::hsv_to_rgb,
     components::{MeshComponent, RigidBodyComponent, TransformComponent},
     entities::{Camera, Part},
     game::{CUBE_MESH_ID, GameContext, GameHandler, UNIFONT_FONT_HANDLE},
     glam::{self, Vec2, Vec4},
-    input::InputHandler,
-    physics::context::PhysicsContext,
     rand,
     rapier3d::{self, prelude::ShapeType},
     renderer::{
-        render_scene::{Lighting, MeshNode, RenderScene, UiText},
-        renderer::{BASE_MATERIAL_INDEX, VulkanContext},
+        render_scene::{Lighting, MeshNode},
+        renderer::BASE_MATERIAL_INDEX,
     },
-    text::{FontHandle, FontManager, TextBox, textbox::HorizontalJustification},
+    text::{TextBox, textbox::HorizontalJustification},
     thunderdome::Index,
     ui::{TextLabel, UiDim},
     winit,
@@ -29,11 +21,7 @@ use glam::{EulerRot, Quat, Vec3, vec3};
 use rapier3d::prelude::RigidBodyType;
 
 use rand::{Rng, SeedableRng, rngs::SmallRng};
-use winit::{
-    event::{DeviceEvent, WindowEvent},
-    keyboard::KeyCode,
-    window::Window,
-};
+use winit::keyboard::KeyCode;
 
 use crate::{
     components::CharacterControllerComponent,
@@ -289,15 +277,18 @@ impl GameHandler for Game {
         speed_textbox.font_height = 32;
         speed_textbox.size = Vec2::new(50.0, 10.0);
 
-        let mut text_label = TextLabel::new(UNIFONT_FONT_HANDLE);
-        text_label.position = UiDim::new(0.0, 0.0, 0.0, 20.0);
-        text_label.size = UiDim::new(0.0, 0.0, 100.0, 18.0);
-        text_label.color = Vec4::new(0.0, 0.0, 0.0, 1.0);
-        text_label.set_font_height(30);
-        text_label.set_horizontal_justification(HorizontalJustification::Left);
+        let speed_text = game_ctx.ui_tree.add_element(
+            TextLabel::builder()
+                .horizontal_justification(HorizontalJustification::Left)
+                .font(UNIFONT_FONT_HANDLE)
+                .font_height(30)
+                .color(Vec4::new(0.0, 0.0, 0.0, 1.0))
+                .position(UiDim::new(0.0, 0.0, 0.0, 20.0))
+                .size(UiDim::new(0.0, 0.0, 100.0, 18.0))
+                .build(),
+        );
 
-        let speed_text = game_ctx.ui_tree.add_element(text_label);
-        game_ctx.ui_tree.root(speed_text);
+        game_ctx.ui_tree.parent(game_ctx.ui_tree.root, speed_text);
 
         Self {
             rng,

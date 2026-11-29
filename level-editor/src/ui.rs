@@ -1,9 +1,9 @@
 use hexxengine::{
-    game::{GameContext, UNIFONT_FONT_HANDLE},
+    game::GameContext,
     glam::{Vec2, Vec4},
     text::textbox::{HorizontalJustification, VerticalJustification},
     thunderdome::Index,
-    ui::{Frame, TextLabel, UiDim, UiEventType, UiTree},
+    ui::{Frame, TextLabel, UiDim, UiTree},
 };
 
 const COLOR_BG: Vec4 = Vec4::new(0.01, 0.01, 0.01, 1.0);
@@ -27,16 +27,17 @@ impl LevelEditorUi {
 
         ctx.parent(ctx.root, dock);
 
-        let mut part_button_label = TextLabel::new(UNIFONT_FONT_HANDLE);
-        part_button_label.set_vertical_justification(VerticalJustification::Center);
-        part_button_label.set_horizontal_justification(HorizontalJustification::Left);
-        part_button_label.size = UiDim::new(0.0, 0.0, 100.0, 30.0);
-        part_button_label.color = COLOR_TEXT;
-        part_button_label.background_color = COLOR_BG2;
-        part_button_label.set_text("Add part".into());
-        part_button_label.set_font_height(18);
-
-        let add_part_button = ctx.add_element(part_button_label);
+        let add_part_button = ctx.add_element(
+            TextLabel::builder()
+                .vertical_justification(VerticalJustification::Center)
+                .horizontal_justification(HorizontalJustification::Left)
+                .size(UiDim::new(0.0, 0.0, 100.0, 30.0))
+                .color(COLOR_TEXT)
+                .background_color(COLOR_BG2)
+                .text("Add part".into())
+                .font_height(18)
+                .build(),
+        );
 
         ctx.parent(dock, add_part_button);
         ctx.enable_events(add_part_button);
