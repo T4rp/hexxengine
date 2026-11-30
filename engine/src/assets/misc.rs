@@ -1,4 +1,6 @@
 use std::{
+    borrow::Cow,
+    collections::HashMap,
     path::{Path, PathBuf},
     str::FromStr,
 };
@@ -6,14 +8,12 @@ use std::{
 use ash::vk;
 use glam::{Vec2, Vec3};
 use image::{EncodableLayout, GenericImage};
-use thunderdome::Index;
+use thunderdome::{Arena, Index};
 
 use crate::{
-    mesh::MeshData,
+    assets::{ASSET_PATH, MeshData},
     renderer::{renderer::VulkanContext, scene3d::MeshVertex, textures::SkyboxImageData},
 };
-
-pub const ASSET_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../assets");
 
 pub fn get_asset_path(asset_path: impl AsRef<Path>) -> PathBuf {
     let mut path = PathBuf::from_str(ASSET_PATH).unwrap();

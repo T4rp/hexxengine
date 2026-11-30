@@ -7,3 +7,9 @@ pub struct MeshData {
     pub uvs: Vec<Vec2>,
     pub indices: Vec<u16>,
 }
+
+pub struct TextureData {
+    pub data: Vec<u8>,
+    pub width: u32,
+    pub height: u32,
+}
