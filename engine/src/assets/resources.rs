@@ -8,7 +8,13 @@ pub struct MeshData {
     pub indices: Vec<u16>,
 }
 
+pub enum TextureFormat {
+    RGB,
+    RGBA,
+}
+
 pub struct TextureData {
+    pub format: TextureFormat,
     pub data: Vec<u8>,
     pub width: u32,
     pub height: u32,

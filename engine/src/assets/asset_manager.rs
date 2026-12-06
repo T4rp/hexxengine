@@ -11,6 +11,8 @@ use thunderdome::{Arena, Index};
 
 use crate::assets::{MeshData, process_gltf_mesh, resources::TextureData};
 
+use super::resources::TextureFormat;
+
 #[derive(Debug, Hash, PartialEq, Eq, Clone, Copy)]
 pub enum AssetType {
     Font,
@@ -84,6 +86,7 @@ impl AssetManager {
         let (width, height) = image.dimensions();
 
         let texture_data = TextureData {
+            format: TextureFormat::RGBA,
             data: image.into_vec(),
             width,
             height,
@@ -105,9 +108,38 @@ impl AssetManager {
         index
     }
 
+    fn load_gltf_image(
+        &mut self,
+        asset_handle: &AssetHandle,
+        image: &gltf::Image,
+        images: &[gltf::image::Data],
+    ) -> Index {
+        let image = &images[image.index()];
+
+        let texture_data = match image.format {
+            gltf::image::Format::R8G8B8 => TextureData {
+                format: TextureFormat::RGB,
+                data: image.pixels.clone(),
+                width: image.width,
+                height: image.height,
+            },
+            gltf::image::Format::R8G8B8A8 => TextureData {
+                format: TextureFormat::RGBA,
+                data: image.pixels.clone(),
+                width: image.width,
+                height: image.height,
+            },
+            f => panic!("unknown format: {:?}", f),
+        };
+
+        let index = self.textures.insert(texture_data);
+        self.handle_map.insert(asset_handle.to_owned(), index);
+        index
+    }
+
     pub fn load_gltf_file(&mut self, asset_handle: &AssetHandle) {
         let gltf_path = self.root.join(asset_handle.path.as_ref());
-        let (document, buffer, images) = gltf::import(gltf_path).unwrap();
+        let (document, buffers, images) = gltf::import(gltf_path).unwrap();
 
         let scene = document.default_scene().unwrap();
 
@@ -130,7 +162,21 @@ impl AssetManager {
                 sub_path: Some(sub_path.into()),
             };
 
-            self.load_gltf_mesh(&asset_handle, &mesh, &buffer);
+            self.load_gltf_mesh(&asset_handle, &mesh, &buffers);
+        }
+
+        for image in document.images() {
+            let sub_path: PathBuf = [image.name().expect("got image with no name")]
+                .iter()
+                .collect();
+
+            let asset_handle = AssetHandle {
+                ty: AssetType::Texture,
+                path: asset_handle.path.clone(),
+                sub_path: Some(sub_path.into()),
+            };
+
+            self.load_gltf_image(&asset_handle, &image, &images);
         }
 
         let mut sub_route = vec![];
@@ -178,9 +224,12 @@ mod tests {
     fn can_load_gltf() {
         let mut asset_manager = AssetManager::new(ASSET_PATH);
 
-        let skybox_handle = AssetHandle::from_path(AssetType::Gltf, Path::new("cube.gltf").into());
+        let skybox_handle = AssetHandle::from_path(
+            AssetType::Gltf,
+            Path::new("deccer-cubes/SM_Deccer_Cubes_Textured_Complex.gltf").into(),
+        );
 
         asset_manager.load_gltf_file(&skybox_handle);
-        println!("{:?}", asset_manager.handle_map);
+        println!("{:#?}", asset_manager.handle_map);
     }
 }
