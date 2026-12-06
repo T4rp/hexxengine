@@ -5,10 +5,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use gltf::Mesh;
 use image::EncodableLayout;
 use thunderdome::{Arena, Index};
 
-use crate::assets::{MeshData, resources::TextureData};
+use crate::assets::{MeshData, process_gltf_mesh, resources::TextureData};
 
 #[derive(Debug, Hash, PartialEq, Eq, Clone, Copy)]
 pub enum AssetType {
@@ -22,6 +23,7 @@ pub enum AssetType {
 pub struct AssetHandle {
     ty: AssetType,
     path: Cow<'static, Path>,
+    sub_path: Option<Cow<'static, Path>>,
 }
 
 impl AssetHandle {
@@ -29,6 +31,15 @@ impl AssetHandle {
         Self {
             ty,
             path: path.into(),
+            sub_path: None,
+        }
+    }
+
+    pub fn with_subpath(ty: AssetType, path: &'static Path, sub_path: impl Into<PathBuf>) -> Self {
+        Self {
+            ty,
+            path: path.into(),
+            sub_path: Some(sub_path.into().into()),
         }
     }
 }
@@ -82,6 +93,18 @@ impl AssetManager {
         self.handle_map.insert(asset_handle.to_owned(), index);
     }
 
+    fn load_gltf_mesh(
+        &mut self,
+        asset_handle: &AssetHandle,
+        mesh: &Mesh,
+        buffers: &[gltf::buffer::Data],
+    ) -> Index {
+        let mesh_data = process_gltf_mesh(mesh, buffers);
+        let index = self.meshes.insert(mesh_data);
+        self.handle_map.insert(asset_handle.to_owned(), index);
+        index
+    }
+
     pub fn load_gltf_file(&mut self, asset_handle: &AssetHandle) {
         let gltf_path = self.root.join(asset_handle.path.as_ref());
         let (document, buffer, images) = gltf::import(gltf_path).unwrap();
@@ -93,10 +116,24 @@ impl AssetManager {
         let mut last_depth = 0;
 
         for node in scene.nodes() {
-            processing_nodes.push((last_depth, node));
+            processing_nodes.push((1, node));
         }
 
-        let mut sub_route = vec![scene.name().unwrap()];
+        for mesh in document.meshes() {
+            let sub_path: PathBuf = [mesh.name().expect("got mesh with no name")]
+                .iter()
+                .collect();
+
+            let asset_handle = AssetHandle {
+                ty: AssetType::Mesh,
+                path: asset_handle.path.clone(),
+                sub_path: Some(sub_path.into()),
+            };
+
+            self.load_gltf_mesh(&asset_handle, &mesh, &buffer);
+        }
+
+        let mut sub_route = vec![];
 
         while let Some((depth, node)) = processing_nodes.pop() {
             if depth > last_depth {
@@ -144,5 +181,6 @@ mod tests {
         let skybox_handle = AssetHandle::from_path(AssetType::Gltf, Path::new("cube.gltf").into());
 
         asset_manager.load_gltf_file(&skybox_handle);
+        println!("{:?}", asset_manager.handle_map);
     }
 }
